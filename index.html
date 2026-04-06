@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PasswordQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070d;
+  --surface: #0f0f18;
+  --surface2: #181825;
+  --surface3: #1f1f30;
+  --border: #252535;
+  --border2: #303048;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --success: #10b981;
+  --danger: #ef4444;
+  --text: #eaeaf4;
+  --muted: #666680;
+  --muted2: #8888a0;
+  --fd: 'Inter', sans-serif;
+  --fm: 'DM Mono', monospace;
+  --fb: 'DM Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body {
+  background:var(--bg);color:var(--text);font-family:var(--fb);
+  min-height:100vh;overflow-x:hidden;
+}
+body::before {
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%,rgba(0,229,255,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 100%,rgba(124,58,237,.09) 0%,transparent 55%);
+  pointer-events:none;z-index:0;
+}
+body::after {
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;
+}
+.app{position:relative;z-index:1;}
+
+header {
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 40px;border-bottom:1px solid var(--border);
+  background:rgba(7,7,13,.9);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:200;
+}
+.logo{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo em{color:var(--accent);font-style:normal;}
+
+main{max-width:860px;margin:0 auto;padding:48px 40px 80px;}
+
+.section-head{margin-bottom:36px;}
+.section-head h1{font-family:var(--fd);font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:6px;}
+.section-head h1 em{color:var(--accent);font-style:normal;}
+.section-head p{color:var(--muted2);font-size:14px;line-height:1.6;}
+
+/* No-config message */
+.no-config{text-align:center;padding:80px 20px;color:var(--muted);}
+.no-config .icon{font-size:56px;margin-bottom:20px;}
+.no-config h2{font-family:var(--fd);font-size:24px;font-weight:800;color:var(--text);margin-bottom:8px;}
+.no-config p{font-size:14px;line-height:1.6;max-width:400px;margin:0 auto;}
+
+/* Progress ring */
+.progress-ring-wrap{margin-bottom:28px;}
+.ring-row{display:flex;align-items:center;gap:24px;}
+.ring-container{position:relative;width:110px;height:110px;flex-shrink:0;}
+.ring-svg{width:110px;height:110px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--surface3);stroke-width:8;}
+.ring-prog{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1),stroke .4s;}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-family:var(--fd);font-size:26px;font-weight:800;color:var(--accent);}
+.ring-den{font-size:11px;color:var(--muted);margin-top:-2px;}
+.ring-info{flex:1;}
+.ring-title{font-family:var(--fd);font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.ring-msg{font-size:13px;color:var(--muted2);line-height:1.5;}
+
+/* Strength */
+.strength-wrap{margin-bottom:22px;}
+.strength-meta{display:flex;justify-content:space-between;font-size:11px;font-family:var(--fm);text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px;}
+.strength-name-val{font-weight:500;}
+.strength-track{height:5px;background:var(--surface2);border-radius:5px;overflow:hidden;}
+.strength-bar{height:100%;border-radius:5px;width:0%;transition:all .5s cubic-bezier(.4,0,.2,1);}
+
+/* Password input */
+.pw-field-wrap{position:relative;margin-bottom:22px;}
+.pw-field{width:100%;background:var(--surface);border:2px solid var(--border2);border-radius:16px;padding:18px 56px 18px 22px;font-family:var(--fm);font-size:20px;letter-spacing:3px;color:var(--text);outline:none;transition:border-color .3s;}
+.pw-field::placeholder{font-size:14px;letter-spacing:.5px;color:var(--muted);}
+.pw-field:focus{border-color:var(--accent);}
+.pw-field.all-ok{border-color:var(--success);box-shadow:0 0 0 4px rgba(16,185,129,.1);}
+.pw-eye{position:absolute;right:18px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:19px;transition:color .2s;padding:4px;}
+.pw-eye:hover{color:var(--accent);}
+
+/* Verify */
+.verify-row{display:flex;gap:10px;margin-bottom:22px;}
+.btn-verify{flex:1;padding:13px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:12px;cursor:pointer;font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:.4px;transition:all .2s;}
+.btn-verify:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,229,255,.18);}
+.btn-clear{padding:13px 18px;background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:12px;cursor:pointer;font-family:var(--fd);font-size:13px;font-weight:600;transition:all .2s;}
+.btn-clear:hover{border-color:var(--border);color:var(--text);}
+
+/* Rules grid */
+.rules-section{margin-bottom:22px;}
+.rules-heading{font-family:var(--fd);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:10px;}
+.rules-grid{display:flex;flex-direction:column;gap:7px;}
+.rule-chip{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:11px;font-size:13px;transition:all .3s;}
+.rule-chip.ok{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.06);}
+.rule-chip.no{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05);}
+.chip-icon{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:all .3s;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);}
+.rule-chip.ok .chip-icon{background:var(--success);border-color:var(--success);color:#fff;}
+.rule-chip.no .chip-icon{background:var(--danger);border-color:var(--danger);color:#fff;}
+.chip-label{flex:1;}
+.chip-hint{font-size:11px;color:var(--muted2);margin-top:2px;}
+
+/* Result panel */
+.result-panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:22px;display:none;animation:slideUp .35s ease;}
+.result-panel.show{display:block;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.result-header{padding:24px 28px 20px;border-bottom:1px solid var(--border);}
+.result-header.pass-h{background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(0,229,255,.08));}
+.result-header.fail-h{background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(245,158,11,.06));}
+.result-icon{font-size:36px;margin-bottom:8px;}
+.result-title{font-family:var(--fd);font-size:22px;font-weight:800;}
+.result-subtitle{font-size:13px;color:var(--muted2);margin-top:4px;line-height:1.5;}
+.result-body{padding:20px 28px;}
+.result-items{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.result-item{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 12px;border-radius:9px;}
+.result-item.ri-ok{background:rgba(16,185,129,.08);}
+.result-item.ri-no{background:rgba(239,68,68,.08);}
+.ri-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ri-ok .ri-dot{background:var(--success);}
+.ri-no .ri-dot{background:var(--danger);}
+
+/* Success bar */
+.success-bar{display:none;padding:20px 24px;text-align:center;background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(0,229,255,.1));border:1px solid rgba(16,185,129,.4);border-radius:16px;margin-bottom:22px;animation:fadeIn .4s ease;}
+.success-bar.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.success-bar h3{font-family:var(--fd);font-size:20px;color:var(--success);margin-bottom:4px;}
+.success-bar p{font-size:13px;color:var(--muted2);}
+
+footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;}
+footer a{color:var(--accent);text-decoration:none;transition:opacity .2s;}
+footer a:hover{opacity:.7;}
+
+@media(max-width:600px){
+  header{padding:14px 18px;}
+  main{padding:30px 18px 60px;}
+  .section-head h1{font-size:28px;}
+  .pw-field{font-size:16px;letter-spacing:1.5px;}
+  .ring-row{flex-direction:column;align-items:center;text-align:center;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🔐</div>
+    Password<em>Quest</em>
+  </div>
+</header>
+
+<main>
+  <!-- No config -->
+  <div class="no-config" id="noConfig" style="display:none">
+    <div class="icon">🔗</div>
+    <h2>Link inválido</h2>
+    <p>Este juego necesita un link de configuración válido generado por el administrador. Pedile el link correcto.</p>
+  </div>
+
+  <!-- Game area -->
+  <div id="gameArea" style="display:none">
+    <div class="section-head">
+      <h1 id="pTitle">Crea tu <em>Contraseña</em></h1>
+      <p id="pInstr"></p>
+    </div>
+
+    <!-- Ring -->
+    <div class="progress-ring-wrap">
+      <div class="ring-row">
+        <div class="ring-container">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="45"/>
+            <circle class="ring-prog" id="ringCircle" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="ring-text">
+            <span class="ring-num" id="ringNum">0</span>
+            <span class="ring-den" id="ringDen">/ 0</span>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ring-title" id="ringTitle">¡Empieza!</div>
+          <div class="ring-msg" id="ringMsg">Escribe tu contraseña y verás los requisitos actualizarse en tiempo real.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strength -->
+    <div class="strength-wrap">
+      <div class="strength-meta">
+        <span>Fortaleza</span>
+        <span class="strength-name-val" id="strengthName" style="color:var(--muted)">—</span>
+      </div>
+      <div class="strength-track"><div class="strength-bar" id="strengthBar"></div></div>
+    </div>
+
+    <!-- Input -->
+    <div class="pw-field-wrap">
+      <input type="password" class="pw-field" id="pwInput"
+        placeholder="Escribe tu contraseña aquí..."
+        oninput="onType()" autocomplete="off" spellcheck="false">
+      <button class="pw-eye" id="eyeBtn" onclick="toggleEye()">👁</button>
+    </div>
+
+    <!-- Verify -->
+    <div class="verify-row">
+      <button class="btn-verify" onclick="verify()">✔ Verificar contraseña</button>
+      <button class="btn-clear" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+
+    <!-- Live success -->
+    <div class="success-bar" id="successBar">
+      <h3>🎉 ¡Contraseña aprobada!</h3>
+      <p id="successText"></p>
+    </div>
+
+    <!-- Verify result -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-header" id="resultHeader">
+        <div class="result-icon" id="resultIcon"></div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-subtitle" id="resultSubtitle"></div>
+      </div>
+      <div class="result-body">
+        <ul class="result-items" id="resultItems"></ul>
+      </div>
+    </div>
+
+    <!-- Rules live -->
+    <div class="rules-section">
+      <div class="rules-heading">Requisitos en tiempo real</div>
+      <div class="rules-grid" id="rulesGrid"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Created with ❤️ by Guajilodev <a href="https://x.com/guajilodev" target="_blank">@guajilodev</a> & SoyMargeL💚 <a href="https://x.com/margelrz" target="_blank">@margelrz</a></p>
+</footer>
+</div>
+
+<script>
+const DICT = ["password","contraseña","123456","qwerty","admin","usuario","login","welcome",
+  "hola","clave","secreto","pass","letmein","monkey","sunshine","dragon","master",
+  "abc123","iloveyou","football","baseball","soccer","summer","jesus","michael",
+  "shadow","superman","batman","passw0rd","p@ssword","1234567","12345678",
+  "111111","000000","qwerty123","asdfgh","trustno1"];
+
+let RULES = [], CFG = {}, eyeOpen = false, verified = false;
+
+function loadConfig() {
+  const hash = location.hash.slice(1);
+  if (!hash) return null;
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(hash))));
+  } catch {
+    return null;
+  }
+}
+
+function buildRules(r) {
+  const rs = [];
+
+  if (r.minLen) {
+    const n = r.minLen;
+    rs.push({id:'minLen', label:`Mínimo ${n} caracteres`, hint:'Longitud suficiente', check: p => p.length >= n});
+  }
+  if (r.upper) {
+    const n = r.upper;
+    rs.push({id:'upper', label:`Al menos ${n} mayúscula${n>1?'s':''}`, hint:'A B C...', check: p => (p.match(/[A-ZÁÉÍÓÚÑ]/g)||[]).length >= n});
+  }
+  if (r.lower) {
+    const n = r.lower;
+    rs.push({id:'lower', label:`Al menos ${n} minúscula${n>1?'s':''}`, hint:'a b c...', check: p => (p.match(/[a-záéíóúñ]/g)||[]).length >= n});
+  }
+  if (r.number) {
+    const n = r.number;
+    rs.push({id:'number', label:`Al menos ${n} número${n>1?'s':''}`, hint:'0 1 2...', check: p => (p.match(/[0-9]/g)||[]).length >= n});
+  }
+  if (r.special) {
+    const n = r.special;
+    const raw = r.specialChars || '!@#$%^&*()_+-=[]{}|;:,.?';
+    const esc = raw.split('').map(c => c.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')).join('');
+    const rx = new RegExp(`[${esc}]`, 'g');
+    rs.push({id:'special', label:`Al menos ${n} carácter${n>1?'es':''} especial${n>1?'es':''}`, hint: raw.slice(0,14)+(raw.length>14?'...':''), check: p => (p.match(rx)||[]).length >= n});
+  }
+  if (r.noRepeat) {
+    const n = r.noRepeat;
+    rs.push({id:'noRepeat', label:`Sin ${n} caracteres iguales seguidos`, hint:'Evita "aaa", "111"', check: p => !new RegExp(`(.)\\1{${n-1}}`).test(p)});
+  }
+  if (r.noDict) {
+    rs.push({id:'noDict', label:'Sin contraseñas o palabras comunes', hint:'password, qwerty, 123456...', check: p => !DICT.some(w => p.toLowerCase().includes(w))});
+  }
+  if (r.banWords && r.banWords.length) {
+    const words = r.banWords.map(w => w.toLowerCase());
+    rs.push({id:'banWords', label:'Sin palabras prohibidas', hint: words.slice(0,3).join(', ')+(words.length>3?'...':''), check: p => !words.some(w => p.toLowerCase().includes(w))});
+  }
+
+  return rs;
+}
+
+function init() {
+  const cfg = loadConfig();
+  if (!cfg || !cfg.rules || Object.keys(cfg.rules).length === 0) {
+    document.getElementById('noConfig').style.display = 'block';
+    return;
+  }
+
+  CFG = cfg;
+  RULES = buildRules(cfg.rules);
+  document.getElementById('gameArea').style.display = 'block';
+
+  const t = cfg.title || 'Crea tu Contraseña Segura';
+  const words = t.trim().split(' ');
+  const last = words.pop();
+  document.getElementById('pTitle').innerHTML = `${words.join(' ')} <em>${last}</em>`;
+  document.getElementById('pInstr').textContent = cfg.instr || '';
+  document.getElementById('ringDen').textContent = `/ ${RULES.length}`;
+
+  document.getElementById('rulesGrid').innerHTML = RULES.map(r => `
+    <div class="rule-chip" id="rc-${r.id}">
+      <div class="chip-icon" id="ci-${r.id}">?</div>
+      <div><div class="chip-label">${r.label}</div><div class="chip-hint">${r.hint||''}</div></div>
+    </div>`).join('');
+
+  setRing(0, RULES.length);
+}
+
+function setRing(passed, total) {
+  const pct = total === 0 ? 0 : passed / total;
+  const offset = 283 - pct * 283;
+  const el = document.getElementById('ringCircle');
+  el.style.strokeDashoffset = offset;
+  const col = pct === 0 ? 'var(--muted)' : pct < .4 ? 'var(--danger)' : pct < .7 ? '#f59e0b' : pct < 1 ? '#3b82f6' : 'var(--success)';
+  el.style.stroke = col;
+  document.getElementById('ringNum').textContent = passed;
+  document.getElementById('ringNum').style.color = col;
+}
+
+function onType() {
+  if (verified) { document.getElementById('resultPanel').classList.remove('show'); verified = false; }
+  const pw = document.getElementById('pwInput').value;
+  let passed = 0;
+  RULES.forEach(r => {
+    const ok = r.check(pw); if (ok) passed++;
+    const chip = document.getElementById('rc-' + r.id);
+    const icon = document.getElementById('ci-' + r.id);
+    if (!chip) return;
+    chip.classList.remove('ok', 'no');
+    if (pw.length === 0) { icon.textContent = '?'; }
+    else { chip.classList.add(ok ? 'ok' : 'no'); icon.textContent = ok ? '✓' : '✗'; }
+  });
+  const total = RULES.length;
+  setRing(passed, total);
+
+  const pct = total === 0 ? 0 : Math.round(passed / total * 100);
+  const bar = document.getElementById('strengthBar');
+  const sn = document.getElementById('strengthName');
+  bar.style.width = pw.length === 0 ? '0%' : pct + '%';
+  let sc, ss;
+  if (pw.length === 0) { sc = ''; ss = '—'; }
+  else if (pct < 30) { sc = 'var(--danger)'; ss = 'Muy débil'; }
+  else if (pct < 55) { sc = '#f59e0b'; ss = 'Débil'; }
+  else if (pct < 80) { sc = '#3b82f6'; ss = 'Moderada'; }
+  else if (pct < 100) { sc = '#8b5cf6'; ss = 'Buena'; }
+  else { sc = 'var(--success)'; ss = 'Excelente ✓'; }
+  bar.style.background = sc; sn.textContent = ss; sn.style.color = sc || 'var(--muted)';
+
+  const rt = document.getElementById('ringTitle');
+  const rm = document.getElementById('ringMsg');
+  if (pw.length === 0) { rt.textContent = '¡Empieza!'; rm.textContent = 'Escribe tu contraseña y verás los requisitos actualizarse en tiempo real.'; }
+  else if (passed === 0) { rt.textContent = 'Sigue intentando...'; rm.textContent = 'Aún no cumples ningún requisito. ¡Puedes mejorarla!'; }
+  else if (passed < total) { rt.textContent = `${total-passed} requisito${total-passed>1?'s':''} pendiente${total-passed>1?'s':''}`; rm.textContent = '¡Vas por buen camino! Revisa los requisitos en rojo.'; }
+  else { rt.textContent = '¡Todo correcto!'; rm.textContent = 'Tu contraseña cumple todos los requisitos. Presiona "Verificar" para el resultado final.'; }
+
+  const allOk = passed === total && total > 0 && pw.length > 0;
+  document.getElementById('pwInput').classList.toggle('all-ok', allOk);
+  const sb = document.getElementById('successBar');
+  if (allOk) { sb.classList.add('show'); document.getElementById('successText').textContent = CFG.success || ''; }
+  else { sb.classList.remove('show'); }
+}
+
+function verify() {
+  const pw = document.getElementById('pwInput').value;
+  if (!pw) return;
+  verified = true;
+  const results = RULES.map(r => ({label: r.label, ok: r.check(pw)}));
+  const allPass = results.every(r => r.ok);
+  const passed = results.filter(r => r.ok).length;
+  const total = results.length;
+
+  const header = document.getElementById('resultHeader');
+  header.className = 'result-header ' + (allPass ? 'pass-h' : 'fail-h');
+  document.getElementById('resultIcon').textContent = allPass ? '🎉' : '⚠️';
+  document.getElementById('resultTitle').textContent = allPass ? '¡Contraseña aprobada!' : 'Contraseña incompleta';
+  document.getElementById('resultSubtitle').textContent = allPass
+    ? `Cumples los ${total} requisitos. ${CFG.success || ''}`
+    : `Cumples ${passed} de ${total} requisitos. Corrige los marcados en rojo.`;
+
+  document.getElementById('resultItems').innerHTML = results.map(r => `
+    <li class="result-item ${r.ok ? 'ri-ok' : 'ri-no'}">
+      <div class="ri-dot"></div>
+      <span>${r.label}</span>
+      <span style="margin-left:auto;font-size:12px;color:${r.ok ? 'var(--success)' : 'var(--danger)'}">
+        ${r.ok ? '✓ Cumplida' : '✗ Faltante'}
+      </span>
+    </li>`).join('');
+
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function toggleEye() {
+  eyeOpen = !eyeOpen;
+  document.getElementById('pwInput').type = eyeOpen ? 'text' : 'password';
+  document.getElementById('eyeBtn').textContent = eyeOpen ? '🙈' : '👁';
+}
+
+function resetGame() {
+  document.getElementById('pwInput').value = '';
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('successBar').classList.remove('show');
+  verified = false;
+  onType();
+}
+
+init();
+</script>
+</body>
+</html>

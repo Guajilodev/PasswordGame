@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PasswordQuest — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070d;
+  --surface: #0f0f18;
+  --surface2: #181825;
+  --surface3: #1f1f30;
+  --border: #252535;
+  --border2: #303048;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --success: #10b981;
+  --danger: #ef4444;
+  --text: #eaeaf4;
+  --muted: #666680;
+  --muted2: #8888a0;
+  --fd: 'Inter', sans-serif;
+  --fm: 'DM Mono', monospace;
+  --fb: 'DM Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body {
+  background:var(--bg);color:var(--text);font-family:var(--fb);
+  min-height:100vh;overflow-x:hidden;
+}
+body::before {
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%,rgba(0,229,255,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 60% at 85% 100%,rgba(124,58,237,.09) 0%,transparent 55%);
+  pointer-events:none;z-index:0;
+}
+body::after {
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;
+}
+.app{position:relative;z-index:1;}
+
+header {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;border-bottom:1px solid var(--border);
+  background:rgba(7,7,13,.9);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:200;min-width:0;gap:12px;
+}
+.logo{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:0;}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo em{color:var(--accent);font-style:normal;}
+.badge{font-family:var(--fd);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:6px 14px;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);flex-shrink:0;}
+
+main{max-width:860px;margin:0 auto;padding:48px 24px 80px;}
+
+.section-head{margin-bottom:36px;}
+.section-head h1{font-family:var(--fd);font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:6px;}
+.section-head h1 em{color:var(--accent);font-style:normal;}
+.section-head p{color:var(--muted2);font-size:14px;line-height:1.6;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px 20px;margin-bottom:18px;overflow:hidden;}
+.card-label{font-family:var(--fd);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.card-label span{opacity:.5;}
+
+.rule-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.rule-row:last-child{border-bottom:none;padding-bottom:0;}
+
+.tog{position:relative;width:42px;height:22px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-track{position:absolute;inset:0;background:var(--surface3);border:1px solid var(--border2);border-radius:22px;cursor:pointer;transition:all .25s;}
+.tog-track::before{content:'';position:absolute;width:14px;height:14px;top:3px;left:4px;background:var(--muted);border-radius:50%;transition:all .25s;}
+.tog input:checked+.tog-track{background:var(--accent);border-color:var(--accent);}
+.tog input:checked+.tog-track::before{transform:translateX(20px);background:#fff;}
+
+.rule-info{flex:1;}
+.rule-info strong{font-size:14px;font-weight:500;display:block;}
+.rule-info small{font-size:12px;color:var(--muted);margin-top:2px;display:block;}
+
+.stepper{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;}
+.stepper button{width:26px;height:26px;border-radius:7px;border:1px solid var(--border2);background:var(--surface3);color:var(--text);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.stepper button:hover{border-color:var(--accent);color:var(--accent);}
+.stepper-val{font-family:var(--fm);font-size:17px;font-weight:500;color:var(--accent);min-width:32px;text-align:center;}
+
+.extra-wrap{padding:12px 0 2px;display:none;}
+.extra-wrap.on{display:block;}
+.extra-label{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.extra-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-family:var(--fm);font-size:13px;color:var(--text);outline:none;transition:border-color .2s;}
+.extra-input:focus{border-color:var(--accent);}
+.extra-hint{font-size:11px;color:var(--muted);margin-top:5px;}
+
+.field-label{font-size:13px;font-weight:500;color:var(--muted2);margin-top:14px;display:block;}
+.field-label:first-child{margin-top:0;}
+.text-field{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-family:var(--fb);font-size:14px;color:var(--text);outline:none;transition:border-color .2s;margin-top:6px;}
+.text-field:focus{border-color:var(--accent);}
+
+.btn-cta{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:14px;cursor:pointer;font-family:var(--fd);font-size:15px;font-weight:700;letter-spacing:.4px;transition:all .2s;margin-top:8px;}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,229,255,.18);}
+
+.link-output{margin-top:24px;display:none;}
+.link-output.show{display:block;}
+.link-output label{font-size:13px;font-weight:500;color:var(--muted2);display:block;margin-bottom:8px;}
+.link-row{display:flex;gap:8px;}
+.link-field{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-family:var(--fm);font-size:12px;color:var(--accent);outline:none;word-break:break-all;}
+.link-field:focus{border-color:var(--accent);}
+.btn-copy{padding:12px 20px;background:var(--surface3);border:1px solid var(--border2);border-radius:10px;color:var(--text);cursor:pointer;font-family:var(--fd);font-size:13px;font-weight:600;transition:all .2s;white-space:nowrap;}
+.btn-copy:hover{border-color:var(--accent);color:var(--accent);}
+.copy-toast{font-size:12px;color:var(--success);margin-top:8px;display:none;}
+
+footer{text-align:center;padding:32px 24px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;}
+footer a{color:var(--accent);text-decoration:none;transition:opacity .2s;}
+footer a:hover{opacity:.7;}
+
+@media(max-width:700px){
+  header{padding:12px 16px;gap:8px;}
+  .logo{font-size:17px;}
+  .logo-mark{width:30px;height:30px;font-size:15px;}
+  main{padding:28px 16px 60px;}
+  .section-head h1{font-size:28px;}
+  .card{padding:18px 16px;}
+  .rule-row{gap:10px;}
+  .rule-info strong{font-size:13px;}
+  .rule-info small{font-size:11px;}
+  .stepper-val{font-size:15px;min-width:26px;}
+  .stepper button{width:24px;height:24px;font-size:13px;}
+  .link-row{flex-direction:column;}
+  .btn-cta{width:100%;justify-content:center;padding:14px 20px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🔐</div>
+    Password<em>Quest</em>
+  </div>
+  <div class="badge">Admin</div>
+</header>
+
+<main>
+  <div class="section-head">
+    <h1>Configura las <em>reglas</em></h1>
+    <p>Define los criterios de seguridad que deben cumplir las contraseñas. Los participantes verán feedback en tiempo real mientras escriben.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">🌐 Destino <span>/ URL base</span></div>
+    <label class="field-label" style="margin-top:0">URL donde está deployeado el juego</label>
+    <input type="text" class="text-field" id="baseUrl" placeholder="https://tudominio.com" oninput="clearLink()">
+    <p class="extra-hint">Sin barra final. El link generado apuntará a este dominio.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">📏 Longitud <span>/ caracteres</span></div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-minLen" checked onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Longitud mínima</strong><small>Número mínimo de caracteres</small></div>
+      <div class="stepper">
+        <button onclick="step('minLen',-1)">−</button>
+        <span class="stepper-val" id="v-minLen">8</span>
+        <button onclick="step('minLen',1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">🔤 Tipos de caracteres</div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-upper" checked onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Mayúsculas (A–Z)</strong><small>Al menos N letras en mayúscula</small></div>
+      <div class="stepper"><button onclick="step('upper',-1)">−</button><span class="stepper-val" id="v-upper">1</span><button onclick="step('upper',1)">+</button></div>
+    </div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-lower" checked onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Minúsculas (a–z)</strong><small>Al menos N letras en minúscula</small></div>
+      <div class="stepper"><button onclick="step('lower',-1)">−</button><span class="stepper-val" id="v-lower">1</span><button onclick="step('lower',1)">+</button></div>
+    </div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-number" checked onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Números (0–9)</strong><small>Al menos N dígitos numéricos</small></div>
+      <div class="stepper"><button onclick="step('number',-1)">−</button><span class="stepper-val" id="v-number">1</span><button onclick="step('number',1)">+</button></div>
+    </div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-special" checked onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Caracteres especiales</strong><small>Símbolos como !, @, #, $...</small></div>
+      <div class="stepper"><button onclick="step('special',-1)">−</button><span class="stepper-val" id="v-special">1</span><button onclick="step('special',1)">+</button></div>
+    </div>
+    <div class="extra-wrap on" id="specialWrap">
+      <div class="extra-label">¿Qué caracteres especiales son válidos?</div>
+      <input type="text" class="extra-input" id="specialChars" value="!@#$%^&amp;*()_+-=[]{}|;:,.?" oninput="clearLink()">
+      <p class="extra-hint">Define exactamente qué símbolos aceptas.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">🚫 Restricciones</div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-noRepeat" onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Sin repetición de caracteres consecutivos</strong><small>Bloquea patrones como "aaa", "111", "!!!"</small></div>
+      <div class="stepper"><button onclick="step('noRepeat',-1)">−</button><span class="stepper-val" id="v-noRepeat">3</span><button onclick="step('noRepeat',1)">+</button></div>
+    </div>
+    <div style="padding:0 0 10px 56px;font-size:11px;color:var(--muted);">El número indica cuántas repeticiones bloquear. Ej: 3 → bloquea "aaa"</div>
+    <div class="rule-row">
+      <label class="tog"><input type="checkbox" id="t-noDict" onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Sin palabras del diccionario</strong><small>Detecta contraseñas comunes en español e inglés</small></div>
+    </div>
+    <div class="rule-row" style="border-bottom:none">
+      <label class="tog"><input type="checkbox" id="t-banWords" onchange="sync()"><span class="tog-track"></span></label>
+      <div class="rule-info"><strong>Palabras prohibidas personalizadas</strong><small>Términos que no pueden aparecer en la contraseña</small></div>
+    </div>
+    <div class="extra-wrap" id="banWordsWrap">
+      <div class="extra-label">Palabras prohibidas (separadas por coma)</div>
+      <input type="text" class="extra-input" id="banWords" placeholder="empresa, admin, usuario..." oninput="clearLink()">
+      <p class="extra-hint">Ideal para evitar que usen el nombre de la empresa o datos personales.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">✏️ Personalización</div>
+    <label class="field-label">Título para los participantes</label>
+    <input type="text" class="text-field" id="gameTitle" value="Crea tu Contraseña Segura" oninput="clearLink()">
+    <label class="field-label">Instrucción principal</label>
+    <input type="text" class="text-field" id="gameInstr" value="Escribe una contraseña que cumpla todos los requisitos. Verás el resultado en tiempo real y podrás verificarla cuando estés listo." oninput="clearLink()">
+    <label class="field-label">Mensaje al aprobar</label>
+    <input type="text" class="text-field" id="gameSuccess" value="¡Excelente trabajo! Tu contraseña cumple todos los criterios. Recuerda guardarla en un gestor de contraseñas y nunca compartirla." oninput="clearLink()">
+  </div>
+
+  <button class="btn-cta" onclick="generate()">🚀 &nbsp;Generar link del juego</button>
+
+  <div class="link-output" id="linkOutput">
+    <label>Link para compartir con los participantes</label>
+    <div class="link-row">
+      <input type="text" class="link-field" id="linkField" readonly>
+      <button class="btn-copy" onclick="copyLink()">Copiar</button>
+    </div>
+    <div class="copy-toast" id="copyToast">✓ Copiado al portapapeles</div>
+  </div>
+</main>
+
+<footer>
+  <p>Created with ❤️ by Guajilodev <a href="https://x.com/guajilodev" target="_blank">@guajilodev</a> & SoyMargeL💚 <a href="https://x.com/margelrz" target="_blank">@margelrz</a></p>
+</footer>
+</div>
+
+<script>
+const V = {minLen:8, upper:1, lower:1, number:1, special:1, noRepeat:3};
+const VMIN = {minLen:1, upper:1, lower:1, number:1, special:1, noRepeat:2};
+
+function sync() {
+  document.getElementById('specialWrap').classList.toggle('on', document.getElementById('t-special').checked);
+  document.getElementById('banWordsWrap').classList.toggle('on', document.getElementById('t-banWords').checked);
+  clearLink();
+}
+
+function step(k, d) {
+  V[k] = Math.max(VMIN[k] || 1, V[k] + d);
+  document.getElementById('v-' + k).textContent = V[k];
+  clearLink();
+}
+
+function clearLink() {
+  document.getElementById('linkOutput').classList.remove('show');
+}
+
+function buildConfig() {
+  const chk = id => document.getElementById(id).checked;
+  const cfg = {
+    title: document.getElementById('gameTitle').value,
+    instr: document.getElementById('gameInstr').value,
+    success: document.getElementById('gameSuccess').value,
+    rules: {}
+  };
+
+  if (chk('t-minLen'))   cfg.rules.minLen = V.minLen;
+  if (chk('t-upper'))    cfg.rules.upper = V.upper;
+  if (chk('t-lower'))    cfg.rules.lower = V.lower;
+  if (chk('t-number'))   cfg.rules.number = V.number;
+  if (chk('t-special')) {
+    cfg.rules.special = V.special;
+    cfg.rules.specialChars = document.getElementById('specialChars').value;
+  }
+  if (chk('t-noRepeat')) cfg.rules.noRepeat = V.noRepeat;
+  if (chk('t-noDict'))   cfg.rules.noDict = true;
+  if (chk('t-banWords')) {
+    const words = document.getElementById('banWords').value.split(',').map(w => w.trim()).filter(Boolean);
+    if (words.length) cfg.rules.banWords = words;
+  }
+
+  return cfg;
+}
+
+function generate() {
+  const base = document.getElementById('baseUrl').value.replace(/\/+$/, '');
+  if (!base) {
+    document.getElementById('baseUrl').focus();
+    document.getElementById('baseUrl').style.borderColor = 'var(--danger)';
+    setTimeout(() => document.getElementById('baseUrl').style.borderColor = '', 2000);
+    return;
+  }
+
+  const cfg = buildConfig();
+  const hash = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+  const url = base + '/index.html#' + hash;
+
+  document.getElementById('linkField').value = url;
+  document.getElementById('linkOutput').classList.add('show');
+  document.getElementById('linkOutput').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function copyLink() {
+  const field = document.getElementById('linkField');
+  navigator.clipboard.writeText(field.value).then(() => {
+    const toast = document.getElementById('copyToast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2000);
+  });
+}
+
+sync();
+</script>
+</body>
+</html>
