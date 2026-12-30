@@ -23,7 +23,7 @@ passwordgame.guajilodev.com {
 	}
 	root * /var/www/guajilodev/PasswordGame
 	file_server {
-		hide .git .github odd .atl .engram scripts README.md
+		hide .git .github odd .atl .engram scripts README.md SECURITY.md
 	}
 }
 ```
