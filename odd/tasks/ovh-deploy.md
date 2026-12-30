@@ -41,7 +41,7 @@ S6 — Docs: `README.md` con sección de despliegue (arquitectura, setup
 | T1 | S3+S4+S6 | parent inline: deploy.yml + deploy-vps.sh + README | 2b71247 + 4758ca7 |
 | T2 | S1+S2 | parent via SSH/CF API | n/a |
 | T3 | S5 | parent via SSH/gh | n/a |
-| T4 | S1-S6 | parent: verificación (DNS, TLS, forced command, workflow run) | n/a (bloqueada: merge a main es decisión humana) |
+| T4 | S1-S6 | parent: verificación (DNS, TLS, forced command, workflow run) | n/a — run 52785516478 success |
 
 ## Log
 
@@ -94,3 +94,11 @@ chars) + committedOnly; el binding del capture debe pasarse exacto
 `gentle-ai-verify` fue rechazado por admisión (sin declaración `Risk:
 item N` reconocible en la tarea) y la regla es no reintentar → verificación
 inline hecha por el parent.
+L10 — Cierre E2E: push de `feat/ovh-deploy` (pre-sync del checkout del
+VPS a 0b4999b para evitar el bootstrap circular), merge fast-forward a
+`main` y push `b3419ce..0b4999b` → run 52785516478 del workflow Deploy:
+conclusion success, log `DEPLOY OK 0b4999b`. Probes post-deploy: dig →
+57.131.138.18; `/` y `/admin.html` 200 ssl=0 con sus títulos;
+`/.git/HEAD`, `/odd/tasks/ovh-deploy.md`, `/scripts/deploy-vps.sh`,
+`/README.md`, `/.github/workflows/deploy.yml` → 404; checkout del VPS en
+0b4999b limpio; caddy active.
