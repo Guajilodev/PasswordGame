@@ -2,15 +2,21 @@
 # deployer forced command on ovhGuaji. The remote side runs
 # `sudo bash scripts/deploy-vps.sh` from the production checkout; this
 # workflow never ships code or secrets itself.
+# The `production` environment requires manual approval and is limited to
+# main; the SSH secrets live at environment level.
 name: Deploy
 
 on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Deploy to ovhGuaji via SSH forced command
         timeout-minutes: 10

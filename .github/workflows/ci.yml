@@ -1,0 +1,36 @@
+# CI: minimal required check for the `main` ruleset (`checks`).
+# allowed_actions is local_only: this workflow uses no external actions,
+# the checkout is a plain `git fetch` of the event ref.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (no external actions)
+        run: |
+          set -euo pipefail
+          git init -q src
+          cd src
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          ref="$GITHUB_REF"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            ref="refs/pull/${{ github.event.pull_request.number }}/head"
+          fi
+          git fetch -q --depth 1 origin "$ref"
+          git checkout -q FETCH_HEAD
+      - name: Checks
+        working-directory: src
+        run: |
+          set -euo pipefail
+          bash -n scripts/deploy-vps.sh
+          python3 -c 'import yaml; [yaml.safe_load(open(p)) for p in (".github/workflows/ci.yml", ".github/workflows/deploy.yml")]'
+          bash scripts/test-deploy-smoke.sh
