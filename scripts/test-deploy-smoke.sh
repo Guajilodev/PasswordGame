@@ -3,13 +3,18 @@
 # errexit is suppressed inside a function used as an if condition, so a
 # broken title assertion must fail the smoke explicitly (review finding
 # R3-SMOKE-ERREXIT / R4-smoke-last-status-masks-failures).
+# The smoke() block is delimited by explicit markers in deploy-vps.sh so a
+# body that grows a nested block can never be silently truncated here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-awk '/^smoke\(\) \{/,/^\}/' scripts/deploy-vps.sh > "$work/smoke-fn.sh"
-[ -s "$work/smoke-fn.sh" ] || { echo "FAIL: smoke() not found"; exit 1; }
+sed -n '/^# smoke:begin$/,/^# smoke:end$/p' scripts/deploy-vps.sh > "$work/smoke-fn.sh"
+[ -s "$work/smoke-fn.sh" ] || { echo "FAIL: smoke:begin/smoke:end markers not found"; exit 1; }
+grep -q '^smoke() {$' "$work/smoke-fn.sh" || { echo "FAIL: marked block does not define smoke()"; exit 1; }
+[ "$(grep -v '^# smoke:end$' "$work/smoke-fn.sh" | tail -n1)" = "}" ] \
+    || { echo "FAIL: marked smoke block does not end with }"; exit 1; }
 
 cat > "$work/harness.sh" <<'EOF'
 set -euo pipefail
@@ -18,11 +23,26 @@ CASE="$1"
 FN="$2"
 fetch() {
     case "$1" in
-        /) if [ "$CASE" = good ]; then printf '<title>PasswordQuest</title>\n'; else printf '<title>Broken</title>\n'; fi ;;
-        /admin.html) printf '<title>PasswordQuest — Admin</title>\n' ;;
+        /) case "$CASE" in
+               good|admin_bad|hidden_public) printf '<title>PasswordQuest</title>\n' ;;
+               *) printf '<title>Broken</title>\n' ;;
+           esac ;;
+        /admin.html) case "$CASE" in
+               admin_bad) printf '<title>Broken admin</title>\n' ;;
+               *) printf '<title>PasswordQuest — Admin</title>\n' ;;
+           esac ;;
     esac
 }
-curl() { printf '404'; }
+curl() {
+    local last=""
+    for arg in "$@"; do last="$arg"; done
+    # Hidden paths answer 404 unless this case publishes one of them.
+    if [ "$CASE" = hidden_public ] && [ "$last" = "https://$SITE/.github/CODEOWNERS" ]; then
+        printf '200'
+    else
+        printf '404'
+    fi
+}
 . "$FN"
 if smoke; then echo PASS; else echo FAIL; fi
 EOF
@@ -39,3 +59,5 @@ expect() {
 
 expect good PASS
 expect bad FAIL
+expect admin_bad FAIL
+expect hidden_public FAIL
