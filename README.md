@@ -69,10 +69,29 @@ checkout, no el de GitHub).
 - `main` protegida por ruleset: PR con 1 aprobación + code owner
   (`CODEOWNERS`) + check requerido `checks` (CI) + no force-push + no
   borrado; bypass sólo para el dueño.
-- CI (`.github/workflows/ci.yml`): `bash -n`, parseo YAML de los workflows
-  y test de regresión del smoke (`scripts/test-deploy-smoke.sh`).
+- CI (`.github/workflows/ci.yml`): corre en `ubuntu-24.04` fijo, verifica
+  `python3` + `yaml` con mensaje explícito, y en PRs testea
+  `refs/pull/N/merge` (el merge con `main`) en vez del head del PR; pasos
+  `bash -n`, parseo YAML de los workflows y test de regresión del smoke
+  (`scripts/test-deploy-smoke.sh`, que cubre títulos rotos y una ruta oculta
+  publicada).
+- El smoke de deploy asserta 404 para cada ruta oculta que existe en el
+  checkout (`.git/HEAD`, `.github/CODEOWNERS`, `odd/tasks/*.md`,
+  `scripts/deploy-vps.sh`, `README.md`, `SECURITY.md`).
 - Actions restringido a acciones locales (`allowed_actions=local_only`) y
   permisos de workflow por defecto `read`; los workflows declaran
   `permissions: contents: read`.
 - Reporte de vulnerabilidades: ver `SECURITY.md` (private vulnerability
   reporting).
+
+### Límites aceptados
+
+- `secret_scanning_non_provider_patterns` y `secret_scanning_validity_checks`
+  siguen deshabilitados: GitHub ignora el PATCH de esos dos features en este
+  repo. El resto del secret scanning y push protection están activos.
+- La protección de `main` no ata al dueño: el ruleset tiene bypass `always`
+  para `Guajilodev` y el environment `production` mantiene
+  `prevent_self_review=false`, así que la aprobación del deploy la da el
+  dueño del repo. Es una decisión explícita mientras haya un solo actor;
+  sumar un colaborador es el requisito para que el gate sea un segundo par
+  de ojos.
