@@ -86,3 +86,20 @@ alcance del smoke y sección "Límites aceptados" (secret scanning
 non-provider/validity deshabilitados por GitHub; bypass `always` del dueño
 y `prevent_self_review=false` como decisión explícita). `bash
 scripts/test-deploy-smoke.sh` verde, `bash -n` OK, YAML OK.
+L7 — Review nativo lineage `review-e66fc147dcd686f5` (tier high, escalado
+item 5, lenses review-risk / review-readability / review-reliability):
+3 modelos (nan/hy4 ×2, nan/glm5.3-flash), APPROVED → `acknowledge-approved`
+(`gentle-ai.review-acknowledged/v1`, authority burned). Sin correcciones.
+Advisory informativos (no bloquean, no reabren): R2-001 (README dice
+`odd/tasks/*.md` pero el smoke enumera dos docs fijos; el nuevo
+`ci-smoke-hardening.md` no está en el loop), R2-002 (el mock `curl()` del
+test toma el último argumento como URL: supuesto no documentado), R2-003
+(guard del test falla si hay un comentario entre `}` y `# smoke:end`),
+R3-001 (`refs/pull/N/merge` ausente → git falla sin mensaje propio),
+R3-002 (sólo 1 de 7 rutas se prueba respondiendo 200), R3-003 (mismo hueco
+de R2-001 por el lado del harness), R3-004 (sólo YAML parsea los cambios
+del workflow: sin aserción barata del pin/ref/preflights).
+L8 — Verificación independiente `gentle-ai-verify`: S1-S8 MET, checks
+autorizados verdes (`bash -n`, YAML parse, `test-deploy-smoke.sh`),
+probes negativos de S6 (sin marcadores → rc 1; bloque vacío → rc 1).
+Observación fuera de spec: `deploy.yml:19` sigue en `ubuntu-latest`.
