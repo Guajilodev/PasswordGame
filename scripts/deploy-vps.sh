@@ -20,19 +20,21 @@ fetch() {
 
 smoke() {
     local body code
-    body=$(fetch /)
-    grep -q '<title>PasswordQuest</title>' <<< "$body"
-    body=$(fetch /admin.html)
-    grep -q '<title>PasswordQuest — Admin</title>' <<< "$body"
+    # errexit is suppressed inside a function used as an if condition, so
+    # every assertion returns explicitly.
+    body=$(fetch /) || return 1
+    grep -q '<title>PasswordQuest</title>' <<< "$body" || return 1
+    body=$(fetch /admin.html) || return 1
+    grep -q '<title>PasswordQuest — Admin</title>' <<< "$body" || return 1
     # Repo internals must stay hidden.
-    code=$(curl -s -o /dev/null -w '%{http_code}' --resolve "$SITE:443:127.0.0.1" "https://$SITE/.git/HEAD")
-    [ "$code" = "404" ]
+    code=$(curl -s -o /dev/null -w '%{http_code}' --resolve "$SITE:443:127.0.0.1" "https://$SITE/.git/HEAD") || return 1
+    [ "$code" = "404" ] || return 1
 }
 
 cd "$REPO"
 PREV_COMMIT=$(git rev-parse HEAD)
-git fetch origin main
-git checkout -q -B main origin/main
+git fetch -q origin main
+git checkout -q -B main FETCH_HEAD
 
 caddy validate --config "$CADDYFILE" --envfile /etc/caddy/.env
 systemctl reload caddy
