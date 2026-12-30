@@ -13,7 +13,9 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # Pinned image: a floating runner tag changes bash/python/git under the
+    # required check without any change in this repo.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout (no external actions)
         run: |
@@ -23,7 +25,8 @@ jobs:
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           ref="$GITHUB_REF"
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            ref="refs/pull/${{ github.event.pull_request.number }}/head"
+            # The merge ref is the PR merged into main: what main would get.
+            ref="refs/pull/${{ github.event.pull_request.number }}/merge"
           fi
           git fetch -q --depth 1 origin "$ref"
           git checkout -q FETCH_HEAD
@@ -31,6 +34,8 @@ jobs:
         working-directory: src
         run: |
           set -euo pipefail
+          command -v python3 >/dev/null || { echo 'FAIL: python3 not found'; exit 1; }
+          python3 -c 'import yaml' 2>/dev/null || { echo 'FAIL: python3 PyYAML module (yaml) not importable'; exit 1; }
           bash -n scripts/deploy-vps.sh
           python3 -c 'import yaml; [yaml.safe_load(open(p)) for p in (".github/workflows/ci.yml", ".github/workflows/deploy.yml")]'
           bash scripts/test-deploy-smoke.sh
