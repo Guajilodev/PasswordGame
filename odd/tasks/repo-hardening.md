@@ -50,7 +50,7 @@ S8 — Verificación: ruleset activo listado; PR de prueba con check
 
 | ID | Specs | Route | Commit |
 |----|-------|-------|--------|
-| R1 | S2+S3+S4+S5+S6 (archivos) | parent inline: CODEOWNERS, SECURITY.md, ci.yml, test-deploy-smoke.sh, deploy.yml | |
+| R1 | S2+S3+S4+S5+S6 (archivos) | parent inline: CODEOWNERS, SECURITY.md, ci.yml, test-deploy-smoke.sh, deploy.yml | 4e333bf |
 | R2 | S1+S5+S6+S7 (GitHub) | parent via gh api: ruleset, actions perms, environment+secrets, security features | n/a |
 | R3 | S8 | parent: verificación (PR check, deploy approval, probes, settings) | n/a |
 
@@ -71,3 +71,38 @@ scanning y push protection ya activos; deploy.yml sin `permissions` ni
 L4 — Modelo copiado de owasp-top-ten-labs: ruleset `master-protection`
 (PR 1 aprobación + code owner + required_status_checks + non_fast_forward
 + deletion + bypass owner 188079780) y CI job `smoke`.
+L5 — R1 (commit 4e333bf, PR #1): CODEOWNERS, SECURITY.md,
+`ci.yml` (checkout con `git fetch` sin acciones, `bash -n`, YAML,
+`test-deploy-smoke.sh`), `deploy.yml` con `environment: production`,
+`permissions: contents: read`, y `scripts/test-deploy-smoke.sh`. CI
+verde en el PR (52787586215) y en push (52788315727).
+L6 — R2 (gh api): ruleset `main-protection` id 30907017 (pull_request 1
+aprobación + code owner, required_status_checks estricto `checks`,
+non_fast_forward, deletion, bypass user 188079780 always); Actions
+`allowed_actions=local_only`, `default_workflow_permissions=read`,
+`can_approve_pull_request_reviews=false`; environment `production` con
+required reviewer Guajilodev (prevent_self_review=false) y branch policy
+`main`; secrets repo-level borrados y movidos a environment `production`
+(4); clave ed25519 de deploy rotada en el VPS (reemplazo de la línea
+`passwordgame-deploy` en authorized_keys, quedan 2 líneas);
+vulnerability-alerts + dependabot_security_updates + private
+vulnerability reporting activos; delete_branch_on_merge=true.
+secret_scanning_non_provider_patterns y validity_checks siguen
+`disabled`: GitHub ignora el PATCH en este repo (no disponible).
+L7 — R3: PR #1 mergeado (fd3ea34, bypass owner) → Deploy 52788036149
+waiting → aprobado vía API → success `DEPLOY OK fd3ea34`; commit
+e452ea9 (hide SECURITY.md en Caddyfile + README) → Deploy 52788315735
+waiting → aprobado → success `DEPLOY OK e452ea9`. Probes: `/` y
+`/admin.html` 200 ssl=0; `/.git/HEAD`, `/odd/tasks/repo-hardening.md`,
+`/.github/CODEOWNERS`, `/scripts/test-deploy-smoke.sh`, `/SECURITY.md` →
+404; secrets repo 0 / env 4.
+L8 — Verificación: `gentle-ai-verify` independiente → PASS S1-S7; S8
+PASS con 2 UNVERIFIED (features de secret scanning no disponibles;
+probe SSH de authorized_keys bloqueado por el guard del harness — la
+clave rotada queda probada por el deploy exitoso). Review nativo
+lineage review-7ef2abb475faac26 (high, lenses risk/readability/
+reliability): 2 rechazos de admisión del reviewer readability (payload
+con múltiples objetos JSON; luego campo desconocido `reasons` — defecto
+del modelo reviewer), tercer intento admitido → approved →
+acknowledge-approved (burn). Advisory findings informativos:
+R2-001..003, R3-CI-CHECK-DETERMINISM, R3-SMOKE-COVERAGE.
