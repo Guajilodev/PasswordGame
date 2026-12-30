@@ -38,10 +38,10 @@ S6 — Docs: `README.md` con sección de despliegue (arquitectura, setup
 
 | ID | Specs | Route | Commit |
 |----|-------|-------|--------|
-| T1 | S3+S4+S6 | parent inline: deploy.yml + deploy-vps.sh + README | |
+| T1 | S3+S4+S6 | parent inline: deploy.yml + deploy-vps.sh + README | 2b71247 + 4758ca7 |
 | T2 | S1+S2 | parent via SSH/CF API | n/a |
 | T3 | S5 | parent via SSH/gh | n/a |
-| T4 | S1-S6 | parent: verificación (DNS, TLS, forced command, workflow run) | n/a |
+| T4 | S1-S6 | parent: verificación (DNS, TLS, forced command, workflow run) | n/a (bloqueada: merge a main es decisión humana) |
 
 ## Log
 
@@ -61,3 +61,36 @@ workflow ssh con forced command; `deploy-vps.sh` root; sudoers acotado.
 Lección L8 de owasp: tras el merge a main, el checkout del VPS debe
 sincronizarse una vez a mano antes de que el forced command pueda
 encontrar `scripts/deploy-vps.sh`.
+L5 — T1: commit 2b71247 (deploy.yml, deploy-vps.sh, README, este doc).
+T2: clone en `/var/www/guajilodev/PasswordGame`, bloque Caddy agregado con
+backup del Caddyfile, `caddy validate` OK + reload + `systemctl is-active
+caddy` = active; A record `passwordgame.guajilodev.com` → 57.131.138.18
+(DNS only) creado con CF_API_TOKEN (API `/client/v4`). Probes: dig →
+57.131.138.18; HTTPS index 200 ssl=0, admin 200, `/.git/HEAD` 404.
+L6 — T3: par ed25519 en `/tmp` (privada nunca impresa; borrada al final),
+pública instalada vía script staged autorizado en
+`/home/deployer/.ssh/authorized_keys` con forced command + no-pty y
+sudoers `/etc/sudoers.d/passwordgame-deploy` (visudo parsed OK); secrets
+GH `SSH_HOST`/`SSH_USER`/`SSH_KEY`/`SSH_KNOWN_HOSTS` (known_hosts pineado
+del host key ed25519). Forced command probado: error de bash "No such
+file" porque `scripts/deploy-vps.sh` aún no está en main (llega con el
+merge).
+L7 — Review nativo lineage `review-ea3c6701b90ee416` (lenses risk,
+resilience, reliability, readability; tier high; budget corrección 103):
+3 BLOCKER (`R3-SMOKE-ERREXIT`, `R4-smoke-last-status-masks-failures`,
+`R4-stale-origin-main`) → corrección 18 líneas en commit 4758ca7 (cada
+assert del smoke retorna explícito; `git fetch` + `checkout -B main
+FETCH_HEAD`) → validator dirigido aprobó → `acknowledge-approved`
+(burn, `gentle-ai.review-acknowledged/v1`). Advisory no-bloqueantes:
+`R2-001..003`, `R3-ROLLBACK-FAILURE-PATH`, `R3-SETUP-SECRET-MISMATCH`,
+`R4-no-concurrency-serialization`, `R4-no-rollback-pre-smoke` (refuted).
+Fix de smoke probado inline: título roto → FAIL; título bueno → PASS.
+L8 — Pendiente: merge/push a main es decisión humana. Después: sync único
+del checkout del VPS a origin/main (bootstrap del script), rerun del
+workflow si el primer run falló, y verificar `DEPLOY OK`.
+L9 — Incidentes del proceso: assess/inspect exigen `baseRef` completo (40
+chars) + committedOnly; el binding del capture debe pasarse exacto
+(`validationRequest.schema` sin URL; hash 146bf76c…); el launch de
+`gentle-ai-verify` fue rechazado por admisión (sin declaración `Risk:
+item N` reconocible en la tarea) y la regla es no reintentar → verificación
+inline hecha por el parent.
