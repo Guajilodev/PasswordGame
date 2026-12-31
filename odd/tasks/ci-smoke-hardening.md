@@ -20,9 +20,11 @@ resultado del merge con `main`), no `refs/pull/<número>/head`; en `push` a
 `main`, `$GITHUB_REF`.
 
 S4 — `smoke()` asserta 404 para cada ruta oculta que existe en el
-checkout, además de `.git/HEAD`: `.github/CODEOWNERS`,
-`odd/tasks/ovh-deploy.md`, `odd/tasks/repo-hardening.md`,
-`scripts/deploy-vps.sh`, `README.md`, `SECURITY.md`.
+checkout: `.git/HEAD`, `.github/CODEOWNERS`, `scripts/deploy-vps.sh`,
+`README.md`, `SECURITY.md` y cada `odd/tasks/*.md` enumerado del checkout
+(un doc de tarea nuevo queda cubierto sin editar el smoke); el test cubre
+un checkout con un doc propio (`odd/tasks/zz-custom.md`) respondiendo 200 →
+FAIL.
 
 S5 — `scripts/test-deploy-smoke.sh` cubre en negativo: título de `/` roto
 → FAIL; título de `/admin.html` roto → FAIL; ruta oculta respondiendo 200
@@ -50,7 +52,7 @@ documento del feature con la evidencia de cada tarea.
 | ID | Specs | Route | Commit |
 |----|-------|-------|--------|
 | T1 | S1+S2+S3 | parent inline: `.github/workflows/ci.yml` | c713856 |
-| T2 | S4+S5+S6 | parent inline test-first: `scripts/deploy-vps.sh`, `scripts/test-deploy-smoke.sh` | c8e8d46 |
+| T2 | S4+S5+S6 | parent inline test-first: `scripts/deploy-vps.sh`, `scripts/test-deploy-smoke.sh` | c8e8d46, reabierta: (pendiente) |
 | T3 | S7 | parent inline: `README.md` | 5739428 |
 
 Risk: item 5 (CI, check requerido de `main` y script de deploy).
@@ -103,3 +105,11 @@ L8 — Verificación independiente `gentle-ai-verify`: S1-S8 MET, checks
 autorizados verdes (`bash -n`, YAML parse, `test-deploy-smoke.sh`),
 probes negativos de S6 (sin marcadores → rc 1; bloque vacío → rc 1).
 Observación fuera de spec: `deploy.yml:19` sigue en `ubuntu-latest`.
+L9 — "hacelo" (respuesta a la propuesta de cerrar el hueco R2-001/R3-003:
+enumerar `odd/tasks/*.md` del checkout en vez de lista fija de dos docs).
+Requirement change: se reescribe S4 y se reabre T2. Test-first: casos
+`odd_public` y `custom_doc` (checkout scratch con `odd/tasks/zz-custom.md`)
+→ RED `FAIL: case=custom_doc want=FAIL got=PASS`; luego `smoke()` arma
+`hidden=(...)` + loop `for f in odd/tasks/*.md` (`[ -e "$f" ] || continue`)
+→ GREEN 6/6 (`good` PASS, `bad`/`admin_bad`/`hidden_public`/`odd_public`/
+`custom_doc` FAIL), `bash -n` y YAML OK. README actualizado.

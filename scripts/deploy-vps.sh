@@ -20,7 +20,7 @@ fetch() {
 
 # smoke:begin
 smoke() {
-    local body code path
+    local body code path f
     # errexit is suppressed inside a function used as an if condition, so
     # every assertion returns explicitly.
     body=$(fetch /) || return 1
@@ -28,10 +28,14 @@ smoke() {
     body=$(fetch /admin.html) || return 1
     grep -q '<title>PasswordQuest — Admin</title>' <<< "$body" || return 1
     # Repo internals must stay hidden: one probe per path the Caddyfile
-    # hides and that exists in the checkout.
-    for path in /.git/HEAD /.github/CODEOWNERS /odd/tasks/ovh-deploy.md \
-                /odd/tasks/repo-hardening.md /scripts/deploy-vps.sh \
-                /README.md /SECURITY.md; do
+    # hides and that exists in the checkout. odd/tasks is enumerated from
+    # the checkout so a new task doc is covered without editing this list.
+    local hidden=(/.git/HEAD /.github/CODEOWNERS /scripts/deploy-vps.sh /README.md /SECURITY.md)
+    for f in odd/tasks/*.md; do
+        [ -e "$f" ] || continue
+        hidden+=("/$f")
+    done
+    for path in "${hidden[@]}"; do
         code=$(curl -s -o /dev/null -w '%{http_code}' --resolve "$SITE:443:127.0.0.1" "https://$SITE$path") || return 1
         [ "$code" = "404" ] || return 1
     done

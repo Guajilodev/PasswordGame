@@ -76,8 +76,9 @@ checkout, no el de GitHub).
   (`scripts/test-deploy-smoke.sh`, que cubre títulos rotos y una ruta oculta
   publicada).
 - El smoke de deploy asserta 404 para cada ruta oculta que existe en el
-  checkout (`.git/HEAD`, `.github/CODEOWNERS`, `odd/tasks/*.md`,
-  `scripts/deploy-vps.sh`, `README.md`, `SECURITY.md`).
+  checkout (`.git/HEAD`, `.github/CODEOWNERS`, `scripts/deploy-vps.sh`,
+  `README.md`, `SECURITY.md`) y enumera `odd/tasks/*.md` del checkout, así
+  que un doc de tarea nuevo queda cubierto sin editar el smoke.
 - Actions restringido a acciones locales (`allowed_actions=local_only`) y
   permisos de workflow por defecto `read`; los workflows declaran
   `permissions: contents: read`.
