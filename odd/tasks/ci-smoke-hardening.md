@@ -113,3 +113,9 @@ Requirement change: se reescribe S4 y se reabre T2. Test-first: casos
 `hidden=(...)` + loop `for f in odd/tasks/*.md` (`[ -e "$f" ] || continue`)
 → GREEN 6/6 (`good` PASS, `bad`/`admin_bad`/`hidden_public`/`odd_public`/
 `custom_doc` FAIL), `bash -n` y YAML OK. README actualizado.
+L10 — Review nativo lineage `review-f0671bd9d96c11a0` (high, escalado item 5,
+lenses review-risk / review-reliability; forecast 2 model_runs, ejecutado):
+APPROVED → `acknowledge-approved` (authority burned). Advisory informativo:
+R3-001 (`deploy-vps.sh:34-38`: si el glob `odd/tasks/*.md` no matchea, el
+guard `[ -e ]` descarta los probes de task docs en silencio; en el deploy
+real el cwd es `/var/www/guajilodev/PasswordGame`, un checkout completo).
